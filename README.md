@@ -22,11 +22,9 @@ For your clients to receive OTP codes, they need to install the Lucy messenger.
 ---
 
 ## 🔑 Step 2. Get your Access Key (API_KEY)
-We dropped boring registrations and web dashboards! To get API access:
-1. Download the Lucy app from the link above.
-2. Go to **Profile -> About -> Contact Support** (this opens a chat with the server).
-3. Send the command: `/api_key` (or just type "get token").
-4. The bot will instantly generate a unique cryptographic **JWT token** for you.
+Request a developer JWT from the Lucy network administrator. The `/api_key` command in the app explains how access is managed.
+
+Send the JWT in the `api_key` field for both sending and verifying a code.
 
 ---
 
@@ -38,8 +36,8 @@ Lucy provides a **full-fledged OTP-as-a-Service** platform. You can use it as a 
 ### 🌟 Mode 1: Full Auto-Validation (Recommended)
 You don't need Redis, databases, or complex logic. Lucy handles everything.
 1. **Auto-Generation:** You send a request to Lucy with `type: "otp"` but **without** a `code`.
-2. **Delivery & Storage:** Lucy automatically generates a secure 4-digit code, stores it in its secure in-memory vault (with a 5-minute TTL), and delivers it to the user.
-3. **Validation:** The user enters the code on your website, and you simply call Lucy's `POST /api/verify` endpoint. Lucy checks the code and confirms authorization.
+2. **Delivery & Storage:** Lucy automatically generates a secure 4-digit code, stores it in memory for five minutes, and delivers it to the user.
+3. **Validation:** The user enters the code on your website, and you simply call Lucy's `POST /api/verify` endpoint. Lucy checks the code and confirms authorization. Use the same node and API token for both requests. After five incorrect attempts, verification is blocked until the code expires.
 
 ### 🚚 Mode 2: Custom Transport (For Advanced Backends)
 If you already have a complex authorization system, use Lucy purely as an SMS replacement.
@@ -52,11 +50,13 @@ If you already have a complex authorization system, use Lucy purely as an SMS re
 For maximum privacy, security, and fault tolerance, you don't send messages to our servers. You send them to **your own node**, which you run on your infrastructure.
 
 Node source code and Docker installation instructions:
-👉 [Go to lucy-node repository](https://github.com/casetar/lusy/tree/master/server/lucy-node)
+👉 [Go to lucy-node repository](https://github.com/casetar/lusy/tree/main/server/lucy-node)
 
-Quick install in 1 command (Linux):
+Set `JWT_SECRET` on your node to the signing secret used by your API administrator. For the Docker installer, export it before running the installer. For native systemd, set it in `/opt/lucy-node/.env` and restart the service after updating it.
+
+Quick install on Linux:
 ```bash
-curl -fsSL https://raw.githubusercontent.com/casetar/lusy/master/server/lucy-node/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/casetar/lusy/main/server/lucy-node/install.sh | bash
 ```
 
 ---
@@ -127,16 +127,16 @@ curl -X POST http://127.0.0.1:7070/api/otp \\
 
 **⚠️ Important Note about IP Address (`127.0.0.1`):**
 - Use `127.0.0.1` (localhost) **only** if your backend (website/CRM) is running on the **same server** as `lucy-node`.
-- If you are sending requests from an Android/iOS app or a different external server, replace `127.0.0.1` with the **Public IP Address** of your node's server and ensure port `7070` is open in your firewall.
+- For a backend on a different server, use an HTTPS endpoint for your node so the API token is protected in transit.
 
 **Parameters:**
 - `type`: Either `"otp"` or `"status"`.
-- `api_key`: The JWT token you got from the bot in Step 2.
+- `api_key`: The developer JWT issued by the administrator in Step 2.
 - `to_peer_id`: The unique identifier of your user in the Lucy network (you can ask clients to provide it during registration).
 - `code` / `text`: The content of your message.
 
 ### Limits
-**No limits!** Send as many notifications as your business needs. You only pay for the electricity of your own server.
+Automatically issued codes expire after five minutes and allow up to five incorrect verification attempts.
 
 ---
 *© 2026 Lucy P2P Network. Freedom of communication without servers.*
