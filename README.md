@@ -30,7 +30,7 @@ Show a fresh QR code under **Sign in with Lucy** on your website. In the Lucy ap
 
 ## Website contact widget
 
-Add **Написать нам** to a site and route messages to any number of configured Lucy Chat IDs. [Widget, demo, and setup](website-chat/README.md)
+Add **Написать нам** to a site and route messages to any number of configured Lucy Chat IDs. [Connect the hosted widget with one line](website-chat/README.md#сервис-с-одной-строкой-подключения)
 
 ## 📱 Step 1. App for Users
 For your clients to receive OTP codes, they need to install the Lucy messenger.
