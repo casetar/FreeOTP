@@ -14,9 +14,9 @@ Instead of paying telecom operators for every SMS, you send messages through our
 
 ---
 
-## Sign in with Lucy by QR
+## Sign in with Polifon by QR
 
-Show a fresh QR code under **Sign in with Lucy** on your website. In the Lucy app, tap **Invite → Sign in to a website** and point the camera at the QR code. The same browser tab opens the account after scanning.
+Show a fresh QR code under **Sign in with Polifon** on your website. In the Polifon app, tap **Invite → Sign in to a website** and point the camera at the QR code. The same browser tab opens the account after scanning.
 
 [QR sign-in integration](https://github.com/casetar/lusy/blob/main/otp_gateway/QR_LOGIN.md)
 
@@ -27,6 +27,10 @@ Show a fresh QR code under **Sign in with Lucy** on your website. In the Lucy ap
 - The scanner is implemented in the app. The bot button, command, and optional code are specified for the next implementation stage.
 
 [Full bot specification](https://github.com/casetar/lusy/blob/main/otp_gateway/README.md#тз-для-бота-люси)
+
+## Connect a site from the Polifon bot
+
+Tell the Lucy bot which domain and features you want, for example `Привяжи example.com к авторизации, OTP и чату`. Verify the DNS TXT record it gives you, then send `Проверь домен`. Polifon shows the selected API credentials and widget snippet in a private dialog. [Bot onboarding and service setup](website-chat/README.md#подключение-через-бота-polifon)
 
 ## Website contact widget
 
@@ -40,7 +44,7 @@ For your clients to receive OTP codes, they need to install the Lucy messenger.
 ---
 
 ## 🔑 Step 2. Get your Access Key (API_KEY)
-Request a developer JWT from the Lucy network administrator. The `/api_key` command in the app explains how access is managed.
+Use the [Polifon bot onboarding](#connect-a-site-from-the-polifon-bot) for a site-specific key, or request a developer JWT from the Lucy network administrator for manual integration.
 
 Send the JWT in the `api_key` field for both sending and verifying a code.
 

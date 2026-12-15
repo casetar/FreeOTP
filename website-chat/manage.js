@@ -19,7 +19,7 @@ function showSite() {
   $('origin').value = site?.origin || '';
   $('chat-ids').value = site?.chatIds.join('\n') || '';
   $('snippet').value = site?.snippet || '';
-  $('install').hidden = !site;
+  $('install').hidden = !site?.snippet;
 }
 
 function render(selected = '') {

@@ -7,6 +7,7 @@ import { pipeline } from 'node:stream/promises';
 
 import { createAttachmentStore } from './attachments.mjs';
 import { createWebsiteChatRelay } from './relay.mjs';
+import { createSiteOnboarding } from './onboarding.mjs';
 
 const publicOrigin = new URL(process.env.LUCY_CHAT_PUBLIC_ORIGIN).origin;
 const directory = resolve(process.env.LUCY_CHAT_DATA_DIR || './lucy-chat-data');
@@ -16,7 +17,7 @@ const apiKey = process.env.LUCY_API_KEY;
 const owners = new Map(Object.entries(JSON.parse(process.env.LUCY_CHAT_OWNER_HASHES || '{}')));
 if (!apiKey?.trim() || gatewayUrl.protocol !== 'https:' ||
     !['https:', 'http:'].includes(new URL(publicOrigin).protocol) ||
-    !owners.size || [...owners].some(([name, hash]) => !name || !/^[a-f0-9]{64}$/.test(hash))) {
+    (!owners.size && !process.env.LUCY_WEBSITE_JWT_SECRET) || [...owners].some(([name, hash]) => !name || !/^[a-f0-9]{64}$/.test(hash))) {
   throw new Error('Configure the public origin, HTTPS gateway, API key and owner token hashes');
 }
 if (publicOrigin.startsWith('http:') && !['localhost', '127.0.0.1'].includes(new URL(publicOrigin).hostname)) {
@@ -29,6 +30,9 @@ function ownerFrom(request) {
   const hash = createHash('sha256').update(token).digest('hex');
   for (const [owner, configured] of owners) {
     if (configured === hash) return owner;
+  }
+  for (const { settings } of sites.values()) {
+    if (settings.ownerHash === hash) return settings.owner;
   }
   return null;
 }
@@ -46,7 +50,7 @@ function validation(data) {
   return { origin: origin.origin, chatIds };
 }
 
-async function readSettings(request) {
+async function readJson(request) {
   const chunks = [];
   let size = 0;
   if (!request.body) return null;
@@ -62,7 +66,7 @@ async function readSettings(request) {
       }
       chunks.push(value);
     }
-    return validation(JSON.parse(Buffer.concat(chunks).toString('utf8')));
+    return JSON.parse(Buffer.concat(chunks).toString('utf8'));
   } catch {
     return null;
   } finally {
@@ -92,12 +96,33 @@ for (const file of await readdir(settingsPath)) {
   sites.set(settings.id, makeSite(settings));
 }
 
-function visibleSite({ id, origin, chatIds }) {
+async function saveSite(settings) {
+  const site = makeSite(settings);
+  const temp = resolve(settingsPath, settings.id + '.' + randomBytes(8).toString('hex') + '.tmp');
+  await writeFile(temp, JSON.stringify(settings), { flag: 'wx', mode: 0o600 });
+  await rename(temp, resolve(settingsPath, settings.id + '.json'));
+  sites.set(settings.id, site);
+}
+
+
+function visibleSite({ id, origin, chatIds, features }) {
   return {
     id, origin, chatIds,
-    snippet: `<script async src="${publicOrigin}/embed.js" data-lucy-site="${id}"></script>`,
+    snippet: !features || features.includes("chat")
+      ? `<script async src="${publicOrigin}/embed.js" data-lucy-site="${id}"></script>` : null,
   };
 }
+
+const onboarding = await createSiteOnboarding({
+  directory: resolve(directory, 'pending-sites'),
+  signingKey: process.env.LUCY_WEBSITE_JWT_SECRET,
+  findSite: id => sites.get(id)?.settings,
+  findOrigin: origin => [...sites.values()].some(site => site.settings.origin === origin),
+  saveSite,
+  readJson,
+  visibleSite: settings => ({ ...visibleSite(settings), gateway_url: gatewayUrl.href.replace(/\/$/, "") }),
+});
+
 
 const staticFiles = new Map(await Promise.all([
   ['/', 'manage.html', 'text/html; charset=utf-8'],
@@ -114,6 +139,8 @@ function error(status, code) {
 
 async function route(request) {
   const url = new URL(request.url);
+  const onboardingRoute = url.pathname.match(/^\/v1\/onboarding\/(start|verify)$/);
+  if (onboardingRoute) return onboarding(request, onboardingRoute[1]);
   const fixed = staticFiles.get(url.pathname);
   if (fixed && request.method === 'GET') {
     const headers = { 'Content-Type': fixed.type };
@@ -127,7 +154,10 @@ async function route(request) {
   const publicRoute = url.pathname.match(/^\/v1\/widgets\/([a-f0-9]{32})\/messages$/);
   if (publicRoute) {
     const site = sites.get(publicRoute[1]);
-    if (!site || !owners.has(site.settings.owner)) return error(404, 'not_found');
+    if (!site || (!owners.has(site.settings.owner) && !site.settings.ownerHash) ||
+        (site.settings.features && !site.settings.features.includes('chat'))) {
+      return error(404, 'not_found');
+    }
     if (request.method === 'GET') return site.attachments.download(request);
     if (request.headers.get('origin') !== site.settings.origin) return error(403, 'invalid_origin');
 
@@ -157,15 +187,20 @@ async function route(request) {
   }
 
   if ((!id && request.method === 'POST') || (id && request.method === 'PUT')) {
-    if (id && sites.get(id)?.settings.owner !== owner) return error(404, 'not_found');
-    const config = await readSettings(request);
-    if (!config) return error(400, 'invalid_settings');
-    const settings = { id: id || randomBytes(16).toString('hex'), owner, ...config };
-    const site = makeSite(settings);
-    const temp = resolve(settingsPath, settings.id + '.' + randomBytes(8).toString('hex') + '.tmp');
-    await writeFile(temp, JSON.stringify(settings), { flag: 'wx', mode: 0o600 });
-    await rename(temp, resolve(settingsPath, settings.id + '.json'));
-    sites.set(settings.id, site);
+    const previous = sites.get(id)?.settings;
+    if (id && previous?.owner !== owner) return error(404, 'not_found');
+    if (!id && !owners.has(owner)) return error(403, 'domain_verification_required');
+    let config;
+    try {
+      config = validation(await readJson(request));
+    } catch {
+      return error(400, 'invalid_settings');
+    }
+    if (!config || (previous?.ownerHash && previous.origin !== config.origin)) {
+      return error(400, 'invalid_settings');
+    }
+    const settings = { ...previous, id: id || randomBytes(16).toString('hex'), owner, ...config };
+    await saveSite(settings);
     return Response.json(visibleSite(settings), { status: id ? 200 : 201 });
   }
   return error(405, 'method_not_allowed');
