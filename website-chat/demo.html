@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Виджет связи с Люси</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; color: #241a51; background: #f5f2ff; font: 17px/1.5 system-ui; }
+    main { margin: min(18vh, 150px) auto 0; padding: 24px; width: min(100%, 700px); }
+    h1 { font-size: clamp(32px, 6vw, 65px); line-height: 1.05; letter-spacing: -.055em; }
+    p { max-width: 43ch; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Связь с сайтом через Люси</h1>
+    <p>Откройте виджет «Написать нам» в правом нижнем углу и отправьте тестовое сообщение.</p>
+    <p>В демо сообщение остаётся на странице.</p>
+  </main>
+  <lucy-website-chat attachments></lucy-website-chat>
+  <script>
+    const originalFetch = window.fetch;
+    window.fetch = (input, options) => {
+      if (new URL(input, location.href).pathname === '/api/lucy-chat') {
+        return Promise.resolve(Response.json({ ok: true }));
+      }
+      return originalFetch(input, options);
+    };
+  </script>
+  <script type="module" src="./widget.js"></script>
+</body>
+</html>

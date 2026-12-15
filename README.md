@@ -14,6 +14,24 @@ Instead of paying telecom operators for every SMS, you send messages through our
 
 ---
 
+## Sign in with Lucy by QR
+
+Show a fresh QR code under **Sign in with Lucy** on your website. In the Lucy app, tap **Invite → Sign in to a website** and point the camera at the QR code. The same browser tab opens the account after scanning.
+
+[QR sign-in integration](https://github.com/casetar/lusy/blob/main/otp_gateway/QR_LOGIN.md)
+
+### Lucy bot integration spec
+
+- Add a **Scan sign-in QR** button and a `/scan` command to the official Lucy chat. Both open the existing website sign-in scanner locally. Scanning submits the sign-in automatically.
+- Add a per-site **Require a code after scanning** switch in the bot for verified site owners. When enabled, Lucy displays the code in its chat and the site asks the user to enter it. The setting is off by default.
+- The scanner is implemented in the app. The bot button, command, and optional code are specified for the next implementation stage.
+
+[Full bot specification](https://github.com/casetar/lusy/blob/main/otp_gateway/README.md#тз-для-бота-люси)
+
+## Website contact widget
+
+Add **Написать нам** to a site and route messages to any number of configured Lucy Chat IDs. [Widget, demo, and setup](website-chat/README.md)
+
 ## 📱 Step 1. App for Users
 For your clients to receive OTP codes, they need to install the Lucy messenger.
 

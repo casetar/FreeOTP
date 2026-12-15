@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Мои сайты · Lucy FreeOTP</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #f6f4fc; color: #242046; font: 16px/1.5 system-ui; }
+    main { width: min(100% - 32px, 620px); margin: 7vh auto; }
+    h1 { font-size: clamp(32px, 6vw, 48px); letter-spacing: -.05em; margin: 0 0 18px; }
+    h2 { font-size: 19px; margin: 0 0 12px; }
+    section { padding: 20px; margin: 16px 0; background: white; border: 1px solid #e8e4f3; border-radius: 18px; }
+    label { display: block; font-weight: 650; margin: 10px 0 4px; }
+    input, select, textarea { width: 100%; padding: 9px 11px; border: 1px solid #c9c4db;
+      border-radius: 8px; background: white; color: inherit; font: inherit; }
+    textarea { min-height: 84px; resize: vertical; }
+    button { margin: 12px 8px 0 0; padding: 9px 15px; border: 0; border-radius: 9px;
+      color: white; background: #4431b8; font: inherit; font-weight: 650; cursor: pointer; }
+    button:disabled { opacity: .6; }
+    :focus-visible { outline: 2px solid #6a52ea; outline-offset: 3px; }
+    #snippet { font: 13px/1.5 ui-monospace, monospace; }
+    [role=status] { color: #4a3d79; }
+  </style>
+  <script type="module" src="/manage.js"></script>
+</head>
+<body>
+  <main>
+    <h1>Мои сайты</h1>
+    <section id="login">
+      <form id="access">
+        <label for="token">Ключ владельца FreeOTP</label>
+        <input id="token" type="password" autocomplete="off" required>
+        <button>Войти</button>
+      </form>
+    </section>
+    <div id="dashboard" hidden>
+      <section>
+        <label for="site">Сайт</label>
+        <select id="site"></select>
+        <form id="settings">
+          <label for="origin">Адрес сайта</label>
+          <input id="origin" type="url" required placeholder="https://example.com">
+          <label for="chat-ids">Chat ID получателей</label>
+          <textarea id="chat-ids" required placeholder="По одному ID на строку"></textarea>
+          <button>Сохранить</button>
+        </form>
+      </section>
+      <section id="install" hidden>
+        <h2>Код для вставки</h2>
+        <label for="snippet">Добавьте перед закрывающим тегом &lt;/body&gt;</label>
+        <textarea id="snippet" readonly></textarea>
+        <button id="copy" type="button">Скопировать код</button>
+      </section>
+    </div>
+    <p id="status" role="status"></p>
+  </main>
+</body>
+</html>

@@ -1,0 +1,9 @@
+**
+!website-chat/
+!website-chat/hosted.mjs
+!website-chat/relay.mjs
+!website-chat/attachments.mjs
+!website-chat/manage.html
+!website-chat/manage.js
+!website-chat/embed.js
+!website-chat/widget.js
