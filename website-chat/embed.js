@@ -7,6 +7,7 @@
     if (document.querySelector(`lucy-website-chat[site="${site}"]`)) return;
     const widget = document.createElement('lucy-website-chat');
     widget.setAttribute('site', site);
+    if (script.dataset.lucyApi) widget.setAttribute('api', script.dataset.lucyApi);
     widget.setAttribute('attachments', '');
     if (script.lang) widget.lang = script.lang;
     const mount = () => document.body.append(widget);
