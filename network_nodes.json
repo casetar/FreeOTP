@@ -1,0 +1,5 @@
+{
+  "version": 1,
+  "primary_server": "wss://bookoed.2bd.net/signal",
+  "fallback_servers": []
+}
