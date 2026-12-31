@@ -9,6 +9,7 @@ import { createAttachmentStore } from './attachments.mjs';
 import { createWebsiteChatRelay } from './relay.mjs';
 import { createSiteOnboarding } from './onboarding.mjs';
 
+const embedUrl = 'https://cdn.jsdelivr.net/gh/casetar/FreeOTP@main/website-chat/embed.js';
 const publicOrigin = new URL(process.env.LUCY_CHAT_PUBLIC_ORIGIN).origin;
 const directory = resolve(process.env.LUCY_CHAT_DATA_DIR || './lucy-chat-data');
 const settingsPath = resolve(directory, 'sites');
@@ -109,7 +110,7 @@ function visibleSite({ id, origin, chatIds, features }) {
   return {
     id, origin, chatIds,
     snippet: !features || features.includes("chat")
-      ? `<script async src="${publicOrigin}/embed.js" data-lucy-site="${id}"></script>` : null,
+      ? `<script async src="${embedUrl}" data-lucy-site="${id}" data-lucy-api="${publicOrigin}"></script>` : null,
   };
 }
 

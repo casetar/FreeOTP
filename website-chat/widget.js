@@ -244,10 +244,17 @@ class LucyWebsiteChat extends HTMLElement {
       try {
         const site = this.getAttribute('site');
         const hosted = /^[a-f0-9]{32}$/.test(site || '');
-        const endpoint = hosted
-          ? new URL(`/v1/widgets/${site}/messages`, import.meta.url)
-          : new URL(this.getAttribute('endpoint') || '/api/lucy-chat', location.origin);
-        if (!hosted && endpoint.origin !== location.origin) throw new Error('Invalid endpoint');
+        let endpoint;
+        if (hosted) {
+          const api = new URL(this.getAttribute('api') || import.meta.url);
+          const local = ['localhost', '127.0.0.1'].includes(api.hostname);
+          if ((api.protocol !== 'https:' && !(local && api.protocol === 'http:')) ||
+              api.username || api.password) throw new Error('Invalid chat API');
+          endpoint = new URL(`/v1/widgets/${site}/messages`, api.origin);
+        } else {
+          endpoint = new URL(this.getAttribute('endpoint') || '/api/lucy-chat', location.origin);
+          if (endpoint.origin !== location.origin) throw new Error('Invalid endpoint');
+        }
         const options = { method: 'POST', redirect: 'error', credentials: hosted ? 'omit' : 'same-origin' };
         if (file) {
           options.body = new FormData();
