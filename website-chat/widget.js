@@ -105,8 +105,8 @@ class LucyWebsiteChat extends HTMLElement {
         section { background: #fff; position: absolute; right: 0; bottom: 0;
           display: flex; flex-direction: column;
           width: min(366px, calc(100vw - max(var(--chat-gap), env(safe-area-inset-left)) - max(var(--chat-gap), env(safe-area-inset-right))));
-          height: min(640px, calc(100vh - 2 * var(--chat-gap)));
-          height: min(640px, calc(100dvh - max(var(--chat-gap), env(safe-area-inset-top)) - max(var(--chat-gap), env(safe-area-inset-bottom))));
+          height: calc(100vh - 2 * var(--chat-gap));
+          height: calc(100dvh - max(var(--chat-gap), env(safe-area-inset-top)) - max(var(--chat-gap), env(safe-area-inset-bottom)));
           overflow: hidden;
           border: 1px solid #e8e5f4; border-radius: 24px;
           box-shadow: 0 18px 70px #29204b36, 0 3px 12px #29204b13; }
