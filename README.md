@@ -30,11 +30,11 @@ Show a fresh QR code under **Sign in with Polifon** on your website. In the Poli
 
 ## Connect a site from the Polifon bot
 
-Tell the Lucy bot which domain and features you want, for example `Привяжи example.com к авторизации, OTP и чату`. Verify the DNS TXT record it gives you, then send `Проверь домен`. Polifon shows the selected API credentials and widget snippet in a private dialog. [Bot onboarding and service setup](website-chat/README.md#подключение-через-бота-polifon)
+Tell the Lucy bot which domain and features you want, for example `Привяжи example.com к авторизации, OTP и чату`. Verify the DNS TXT record it gives you, then send `Проверь домен`. Polifon shows the selected API credentials and widget snippet in a private dialog. [Install the generated widget code](website-chat/README.md#установка)
 
 ## Website contact widget
 
-Add **Написать нам** to a site and route messages to any number of configured Lucy Chat IDs. [Connect the hosted widget with one line](website-chat/README.md#сервис-с-одной-строкой-подключения)
+Add **Написать нам** to a site and route messages to any number of configured Lucy Chat IDs. [Connect the hosted widget](website-chat/README.md#установка)
 
 ## 📱 Step 1. App for Users
 For your clients to receive OTP codes, they need to install the Lucy messenger.
