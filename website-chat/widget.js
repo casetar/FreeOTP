@@ -38,7 +38,7 @@ const translations = {
 };
 
 class LucyWebsiteChat extends HTMLElement {
-  static observedAttributes = ['lang', 'logo'];
+  static observedAttributes = ['lang', 'logo', 'site-name'];
   #statusKey = '';
   #languageObserver;
 
@@ -60,6 +60,8 @@ class LucyWebsiteChat extends HTMLElement {
         element.setAttribute(attribute, strings[element.getAttribute(field)]);
       }
     }
+    const siteName = this.getAttribute('site-name')?.trim().slice(0, 100);
+    if (siteName) root.querySelector('#heading').textContent = siteName;
     root.querySelector('.status').textContent = strings[this.#statusKey] || '';
     for (const element of root.querySelectorAll('section, .launcher')) {
       element.lang = this.language;
@@ -154,8 +156,8 @@ class LucyWebsiteChat extends HTMLElement {
         .brand [hidden] { display: none; }
         .brand-logo { display: block; width: 100%; height: 100%; min-width: 0;
           min-height: 0; object-fit: contain; border-radius: inherit; }
-        h2 { font-size: 15px; font-weight: 700; margin: 0; letter-spacing: -.01em; }
-        .close { margin-left: auto; width: 34px; height: 34px; border-radius: 10px;
+        h2 { font-size: 15px; font-weight: 700; margin: 0; letter-spacing: -.01em; overflow-wrap: anywhere; min-width: 0; }
+        .close { margin-left: auto; flex: none; width: 34px; height: 34px; border-radius: 10px;
           color: white; background: #ffffff16; font-size: 22px; line-height: 1; }
         .close:hover { background: #ffffff30; }
         .thread { display: flex; flex-direction: column; gap: 10px;
@@ -301,14 +303,16 @@ class LucyWebsiteChat extends HTMLElement {
           if (endpoint.origin !== location.origin) throw new Error('Invalid endpoint');
         }
         const options = { method: 'POST', redirect: 'error', credentials: hosted ? 'omit' : 'same-origin' };
+        const peers = this.getAttribute('peers')?.trim();
         if (file) {
           options.body = new FormData();
           options.body.set('message', message);
+          if (peers) options.body.set('peers', peers);
           options.body.set('lang', this.language);
           options.body.set('attachment', file);
         } else {
           options.headers = { 'Content-Type': 'application/json' };
-          options.body = JSON.stringify({ message });
+          options.body = JSON.stringify({ message, peers: peers || undefined });
         }
         const response = await fetch(endpoint, options);
         if (response.status === 429) {

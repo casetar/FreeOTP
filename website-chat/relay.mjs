@@ -27,17 +27,19 @@ async function readSubmission(request, hasAttachment) {
   const fields = hasAttachment ? await new Response(body, {
     headers: { 'Content-Type': request.headers.get('content-type') },
   }).formData() : null;
-  const input = fields ? fields.get('message') : JSON.parse(new TextDecoder().decode(body))?.message;
+  const data = fields ? null : JSON.parse(new TextDecoder().decode(body));
+  const input = fields ? fields.get('message') : data?.message;
+  const peers = fields ? fields.get('peers') : data?.peers;
   const message = typeof input === 'string' ? input.trim() : '';
   const file = fields?.get('attachment');
   if (message.length > MAX_MESSAGE_LENGTH || (!message && !file)) return null;
-  if (!file) return { message };
+  if (!file) return { message, peers };
   if (typeof file === 'string' || file.size === 0 || file.size > MAX_ATTACHMENT_BYTES) return null;
   const fileBytes = Buffer.from(await file.arrayBuffer());
   const extension = detectAttachment(fileBytes);
   if (!extension) return null;
   const name = file.name.replace(/[\x00-\x1f\x7f]/g, ' ').trim().slice(0, 150);
-  return { message, fileBytes, extension, lang: fields.get('lang'), name: name || `attachment.${extension}` };
+  return { message, peers, fileBytes, extension, lang: fields.get('lang'), name: name || `attachment.${extension}` };
 }
 
 export function createWebsiteChatRelay({ siteOrigin, gatewayUrl, apiKey, chatIds, attachments, downloadOrigin }) {
@@ -74,6 +76,15 @@ export function createWebsiteChatRelay({ siteOrigin, gatewayUrl, apiKey, chatIds
     }
     if (!submission) return Response.json({ ok: false }, { status: 400 });
 
+    let targets = recipients;
+    if (submission.peers != null) {
+      if (typeof submission.peers !== 'string') return Response.json({ ok: false }, { status: 400 });
+      targets = [...new Set(submission.peers.split(/[\s,]+/).filter(Boolean))];
+      if (!targets.length || !targets.every(id => recipients.includes(id))) {
+        return Response.json({ ok: false }, { status: 403 });
+      }
+    }
+
     const now = Date.now();
     while (recent.length && recent[0] <= now - 60_000) recent.shift();
     if (recent.length >= 20) {
@@ -95,8 +106,8 @@ export function createWebsiteChatRelay({ siteOrigin, gatewayUrl, apiKey, chatIds
     }
 
     let accepted = 0;
-    for (let start = 0; start < recipients.length; start += 8) {
-      const results = await Promise.allSettled(recipients.slice(start, start + 8).map(async id => {
+    for (let start = 0; start < targets.length; start += 8) {
+      const results = await Promise.allSettled(targets.slice(start, start + 8).map(async id => {
         const response = await fetch(destination, {
           method: 'POST',
           redirect: 'error',
@@ -116,7 +127,7 @@ export function createWebsiteChatRelay({ siteOrigin, gatewayUrl, apiKey, chatIds
     }
 
     return Response.json(
-      { ok: accepted > 0, partial: accepted > 0 && accepted < recipients.length },
+      { ok: accepted > 0, partial: accepted > 0 && accepted < targets.length },
       { status: accepted > 0 ? 200 : 502 },
     );
   };
