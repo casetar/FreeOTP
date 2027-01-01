@@ -59,6 +59,7 @@
     const widget = document.createElement('lucy-website-chat');
     widget.setAttribute('site', site);
     if (script.dataset.lucyApi) widget.setAttribute('api', script.dataset.lucyApi);
+    if (script.dataset.lucyLogo) widget.setAttribute('logo', script.dataset.lucyLogo);
     widget.setAttribute('attachments', '');
     if (script.lang) widget.lang = script.lang;
     const mount = () => document.body.append(widget);

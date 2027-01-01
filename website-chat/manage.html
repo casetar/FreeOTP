@@ -39,8 +39,9 @@
         <label for="site">Сайт</label>
         <select id="site"></select>
         <form id="settings">
-          <label for="origin">Адрес сайта</label>
-          <input id="origin" type="url" required placeholder="https://example.com">
+          <label for="origin">Адрес вашего сайта</label>
+          <input id="origin" type="url" required placeholder="https://example.com" aria-describedby="origin-help">
+          <small id="origin-help">Введите HTTPS-адрес сайта, на котором будет стоять виджет.</small>
           <label for="chat-ids">Chat ID получателей</label>
           <textarea id="chat-ids" required placeholder="По одному ID на строку"></textarea>
           <button>Сохранить</button>
