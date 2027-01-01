@@ -2,7 +2,6 @@ const translations = {
   ru: {
     launch: 'Написать нам',
     heading: 'Поддержка сайта',
-    delivery: 'Доставляем сообщения в Люси',
     close: 'Закрыть чат',
     history: 'Отправленные сообщения',
     greeting: 'Здравствуйте! Чем можем помочь?',
@@ -21,7 +20,6 @@ const translations = {
   en: {
     launch: 'Contact us',
     heading: 'Website support',
-    delivery: 'Messages are sent to Lucy',
     close: 'Close chat',
     history: 'Sent messages',
     greeting: 'Hi! How can we help?',
@@ -87,7 +85,9 @@ class LucyWebsiteChat extends HTMLElement {
     const root = this.attachShadow({ mode: 'open' });
     root.innerHTML = `
       <style>
-        :host { position: fixed; inset: auto 24px 24px auto; z-index: 1000;
+        :host { --chat-gap: 24px; position: fixed;
+          right: max(var(--chat-gap), env(safe-area-inset-right));
+          bottom: max(var(--chat-gap), env(safe-area-inset-bottom)); z-index: 1000;
           font: 15px/1.45 system-ui, sans-serif; color: #20233b; }
         *, *::before, *::after { box-sizing: border-box; }
         button { border: 0; font: inherit; cursor: pointer; }
@@ -102,30 +102,32 @@ class LucyWebsiteChat extends HTMLElement {
         .bubble-icon::after { content: ''; position: absolute; bottom: -4px; left: 3px;
           width: 5px; height: 5px; border-left: 1.6px solid currentColor;
           transform: skewY(-38deg); }
-        section { background: #fff; position: absolute; right: 0; bottom: 66px;
-          width: min(366px, calc(100vw - 32px)); overflow: hidden;
+        section { background: #fff; position: absolute; right: 0; bottom: 0;
+          display: flex; flex-direction: column;
+          width: min(366px, calc(100vw - max(var(--chat-gap), env(safe-area-inset-left)) - max(var(--chat-gap), env(safe-area-inset-right))));
+          height: min(640px, calc(100vh - 2 * var(--chat-gap)));
+          height: min(640px, calc(100dvh - max(var(--chat-gap), env(safe-area-inset-top)) - max(var(--chat-gap), env(safe-area-inset-bottom))));
+          overflow: hidden;
           border: 1px solid #e8e5f4; border-radius: 24px;
           box-shadow: 0 18px 70px #29204b36, 0 3px 12px #29204b13; }
-        section[hidden] { display: none; }
+        section[hidden], .launcher[hidden] { display: none; }
         header { padding: 16px; background: #241a51; color: white;
-          display: flex; align-items: center; gap: 12px; }
+          display: flex; flex: none; align-items: center; gap: 12px; }
         .brand { display: grid; width: 40px; height: 40px; flex: none;
           place-items: center; border-radius: 13px; color: #e4dfff;
           background: #ffffff19; }
         h2 { font-size: 15px; font-weight: 700; margin: 0; letter-spacing: -.01em; }
-        header p { margin: 2px 0 0; font-size: 12px; color: #ddd4fa; }
         .close { margin-left: auto; width: 34px; height: 34px; border-radius: 10px;
           color: white; background: #ffffff16; font-size: 22px; line-height: 1; }
         .close:hover { background: #ffffff30; }
         .thread { display: flex; flex-direction: column; gap: 10px;
-          min-height: min(198px, 30dvh); max-height: min(310px, 43dvh);
-          overflow: auto; padding: 16px; background: #f7f6fc; }
+          flex: 1 1 auto; min-height: 0; overflow: auto; padding: 16px; background: #f7f6fc; }
         .message { width: fit-content; max-width: 90%; margin: 0; padding: 9px 12px;
           border: 1px solid #ebe8f6; border-radius: 14px 14px 14px 5px;
           background: white; overflow-wrap: anywhere; white-space: pre-wrap; }
         .message.sent { align-self: flex-end; color: #302270; background: #ece7ff;
           border-color: #e4dcff; border-radius: 14px 14px 5px 14px; }
-        form { padding: 12px; background: white; }
+        form { flex: none; padding: 12px; background: white; }
         .composer { display: flex; align-items: flex-end; gap: 8px; }
         textarea { flex: 1; min-width: 0; min-height: 44px; max-height: 100px;
           padding: 10px 12px; border: 1px solid #dfdaee; border-radius: 13px;
@@ -145,7 +147,10 @@ class LucyWebsiteChat extends HTMLElement {
         .send:disabled { opacity: .65; cursor: wait; }
         .status { font-size: 12px; margin: 7px 2px 0; color: #51496a; }
         .status:empty { margin: 0; }
-        @media (max-width: 480px) { :host { right: 16px; bottom: 16px; } }
+        @media (max-width: 480px) {
+          :host { --chat-gap: 16px; }
+          textarea { font-size: 16px; }
+        }
         @media (prefers-color-scheme: dark) {
           section, form { background: #1c1930; color: #f4efff; border-color: #3a3456; }
           .thread { background: #151328; }
@@ -159,7 +164,7 @@ class LucyWebsiteChat extends HTMLElement {
       <section id="chat" aria-labelledby="heading" hidden>
         <header>
           <span class="brand" aria-hidden="true"><span class="bubble-icon"></span></span>
-          <div><h2 id="heading" data-text="heading"></h2><p data-text="delivery"></p></div>
+          <h2 id="heading" data-text="heading"></h2>
           <button class="close" type="button" data-aria-label="close">×</button>
         </header>
         <div class="thread" role="log" data-aria-label="history">
@@ -225,6 +230,7 @@ class LucyWebsiteChat extends HTMLElement {
 
     const setOpen = open => {
       panel.hidden = !open;
+      toggle.hidden = open;
       toggle.setAttribute('aria-expanded', String(open));
       (open ? input : toggle).focus();
     };
