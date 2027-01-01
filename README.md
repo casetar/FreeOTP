@@ -32,9 +32,27 @@ Show a fresh QR code under **Sign in with Polifon** on your website. In the Poli
 
 Tell the Lucy bot which domain and features you want, for example `Привяжи example.com к авторизации, OTP и чату`. Verify the DNS TXT record it gives you, then send `Проверь домен`. Polifon shows the selected API credentials and widget snippet in a private dialog. [Install the generated widget code](website-chat/README.md#установка)
 
-## Website contact widget
+## Виджет «Написать нам»
 
-Add **Написать нам** to a site and route messages to any number of configured Lucy Chat IDs. [Connect the hosted widget](website-chat/README.md#установка)
+Вставьте тег перед `</body>` на страницах сайта, где нужен виджет.
+
+```html
+<script async
+  src="https://cdn.jsdelivr.net/gh/casetar/FreeOTP@main/website-chat/embed.js"
+  data-lucy-site="SITE_ID_ИЗ_ГОТОВОГО_КОДА"
+  data-lucy-api="https://support.example.com"
+  data-lucy-site-name="Название вашего сайта"
+  data-lucy-logo="https://www.example.com/logo.png"
+  data-lucy-peers="PEER_ID_1,PEER_ID_2"
+  lang="ru"
+></script>
+```
+
+- `data-lucy-site` и `data-lucy-api` возьмите из готового тега FreeOTP.
+- `data-lucy-site-name` и `data-lucy-logo` задают название и логотип вашего сайта в шапке чата.
+- `data-lucy-peers` содержит один или несколько разрешённых для сайта Peer ID через запятую. Если это поле пропустить, сообщение получат все зарегистрированные получатели.
+
+[Инструкция по подключению виджета](website-chat/README.md#установка)
 
 ## 📱 Step 1. App for Users
 For your clients to receive OTP codes, they need to install the Lucy messenger.
