@@ -38,7 +38,7 @@ const translations = {
 };
 
 class LucyWebsiteChat extends HTMLElement {
-  static observedAttributes = ['lang'];
+  static observedAttributes = ['lang', 'logo'];
   #statusKey = '';
   #languageObserver;
 
@@ -66,8 +66,43 @@ class LucyWebsiteChat extends HTMLElement {
     }
   }
 
-  attributeChangedCallback() {
-    this.#translate();
+  #updateLogo() {
+    const brand = this.shadowRoot?.querySelector('.brand');
+    if (!brand) return;
+    brand.querySelector('img')?.remove();
+    const fallback = brand.querySelector('.bubble-icon');
+    fallback.hidden = false;
+
+    const value = this.getAttribute('logo')?.trim();
+    if (!value) return;
+    let url;
+    try {
+      url = new URL(value, document.baseURI);
+    } catch {
+      return;
+    }
+    const local = ['localhost', '127.0.0.1'].includes(url.hostname);
+    if ((url.protocol !== 'https:' && !(local && url.protocol === 'http:')) ||
+        url.username || url.password) return;
+
+    const image = document.createElement('img');
+    image.className = 'brand-logo';
+    image.alt = '';
+    image.hidden = true;
+    image.referrerPolicy = 'no-referrer';
+    image.addEventListener('load', () => {
+      if (image.parentNode !== brand) return;
+      fallback.hidden = true;
+      image.hidden = false;
+    }, { once: true });
+    image.addEventListener('error', () => image.remove(), { once: true });
+    brand.append(image);
+    image.src = url.href;
+  }
+
+  attributeChangedCallback(name) {
+    if (name === 'logo') this.#updateLogo();
+    else this.#translate();
   }
 
   disconnectedCallback() {
@@ -116,6 +151,9 @@ class LucyWebsiteChat extends HTMLElement {
         .brand { display: grid; width: 40px; height: 40px; flex: none;
           place-items: center; border-radius: 13px; color: #e4dfff;
           background: #ffffff19; }
+        .brand [hidden] { display: none; }
+        .brand-logo { display: block; width: 100%; height: 100%; min-width: 0;
+          min-height: 0; object-fit: contain; border-radius: inherit; }
         h2 { font-size: 15px; font-weight: 700; margin: 0; letter-spacing: -.01em; }
         .close { margin-left: auto; width: 34px; height: 34px; border-radius: 10px;
           color: white; background: #ffffff16; font-size: 22px; line-height: 1; }
@@ -187,6 +225,7 @@ class LucyWebsiteChat extends HTMLElement {
       </section>
     `;
     this.#translate();
+    this.#updateLogo();
     const toggle = root.querySelector('button');
     const panel = root.querySelector('section');
     const form = root.querySelector('form');
